@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список задач</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        /* ---- список задач ---- */
+        .task-list {
+            width: 445px;
+            min-height: 100vh;
+            margin-left: 20%;
+            background-color: #ffffff;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.18);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 12px 12px 12px;
+        }
+
+        .list-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #555555;
+        }
+
+        #create-btn {
+            border: none;
+            background-color: #ffffff;
+            color: #777777;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        #create-btn:hover {
+            color: #2196f3;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            min-height: 30px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+
+        .task-row:nth-child(even) {
+            background-color: #f5f5f5;
+        }
+
+        .task-row:hover {
+            background-color: #eeeeee;
+        }
+
+        .task-check {
+            width: 14px;
+            height: 14px;
+            margin: 0 16px 0 0;
+            cursor: pointer;
+        }
+
+        .priority-icon {
+            width: 24px;
+            color: #e53935;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .task-name {
+            flex: 1;
+            padding: 7px 4px;
+            cursor: pointer;
+        }
+
+        .task-name.done {
+            color: #aaaaaa;
+            text-decoration: line-through;
+        }
+
+        .task-action {
+            border: none;
+            background: none;
+            color: #777777;
+            font-size: 17px;
+            cursor: pointer;
+            padding: 3px 6px;
+        }
+
+        .task-action:hover {
+            color: #2196f3;
+        }
+
+        /* ---- карточка задачи ---- */
+        #task-card {
+            position: fixed;
+            top: 50%;
+            left: calc(20% + 475px);
+            transform: translateY(-50%);
+            width: 410px;
+            padding: 22px;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 9px rgba(0, 0, 0, 0.16);
+            display: none;
+        }
+
+        #task-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            font-weight: normal;
+            color: #222222;
+        }
+
+        #task-card label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 12px;
+            color: #777777;
+        }
+
+        #task-description {
+            width: 100%;
+            height: 28px;
+            padding: 4px 6px;
+            box-sizing: border-box;
+            border: 1px solid #cccccc;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+
+        .priority-row {
+            display: flex;
+            align-items: center;
+            margin: 10px 0 14px 0;
+            font-size: 12px;
+            color: #777777;
+        }
+
+        .priority-row input {
+            margin: 0 6px 0 0;
+            cursor: pointer;
+        }
+
+        .priority-row label {
+            display: inline;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-buttons button {
+            min-width: 94px;
+            padding: 6px 18px;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        #save-btn {
+            border: none;
+            background-color: #4285e8;
+            color: #ffffff;
+        }
+
+        #save-btn:hover {
+            background-color: #2874d8;
+        }
+
+        #cancel-btn {
+            border: 1px solid #999999;
+            background-color: #ffffff;
+            color: #777777;
+        }
+
+        #cancel-btn:hover {
+            background-color: #f3f3f3;
+        }
+
+        @media (max-width: 1050px) {
+            .task-list {
+                margin-left: 4%;
+            }
+
+            #task-card {
+                left: auto;
+                right: 20px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .task-list {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            #task-card {
+                left: 50%;
+                right: auto;
+                top: 50%;
+                width: calc(100% - 30px);
+                max-width: 410px;
+                transform: translate(-50%, -50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="task-list">
+        <div class="list-header">
+            <h2>Список задач</h2>
+            <button id="create-btn" onclick="createTask()">✚ &nbsp;Создать</button>
+        </div>
+
+        <div id="tasks"></div>
+    </div>
+
+    <!-- Карточка задачи -->
+    <div id="task-card">
+        <h3>Карточка задачи</h3>
+
+        <label for="task-description">Задача</label>
+        <input type="text" id="task-description" placeholder="Описание задачи">
+
+        <div class="priority-row">
+            <input type="checkbox" id="task-priority">
+            <label for="task-priority">Высокий приоритет</label>
+            <span style="color:#e53935; margin-left:6px;">⚡</span>
+        </div>
+
+        <div class="card-buttons">
+            <button id="save-btn" onclick="saveTask()">Сохранить</button>
+            <button id="cancel-btn" onclick="closeCard()">Отменить</button>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [
+            { text: "Задача 1", priority: true, done: false },
+            { text: "Задача 2", priority: true, done: true },
+            { text: "Задача 4", priority: false, done: false },
+            { text: "Задача 8", priority: false, done: true },
+            { text: "Задача 9", priority: false, done: true },
+            { text: "Задача 10", priority: true, done: false }
+        ];
+
+        // номер редактируемой задачи
+        let editIndex = -1;
+
+        function showTasks() {
+            let list = document.getElementById("tasks");
+            list.innerHTML = "";
+
+            for (let i = 0; i < tasks.length; i++) {
+                let row = document.createElement("div");
+                row.className = "task-row";
+
+                // флажок выполнения
+                let check = document.createElement("input");
+                check.type = "checkbox";
+                check.className = "task-check";
+                check.checked = tasks[i].done;
+                check.onclick = function() {
+                    tasks[i].done = check.checked;
+                    showTasks();
+                };
+
+                // значок высокого приоритета
+                let priority = document.createElement("span");
+                priority.className = "priority-icon";
+                priority.textContent = tasks[i].priority ? "⚡" : "";
+
+                // название задачи
+                let name = document.createElement("span");
+                name.className = "task-name";
+                if (tasks[i].done) {
+                    name.classList.add("done");
+                }
+                name.textContent = tasks[i].text;
+                name.onclick = function() {
+                    editTask(i);
+                };
+
+                // кнопка редактирования
+                let editButton = document.createElement("button");
+                editButton.className = "task-action";
+                editButton.title = "Редактировать";
+                editButton.textContent = "✎";
+                editButton.onclick = function() {
+                    editTask(i);
+                };
+
+                // кнопка удаления
+                let deleteButton = document.createElement("button");
+                deleteButton.className = "task-action";
+                deleteButton.title = "Удалить";
+                deleteButton.textContent = "▤";
+                deleteButton.onclick = function() {
+                    deleteTask(i);
+                };
+
+                row.appendChild(check);
+                row.appendChild(priority);
+                row.appendChild(name);
+                row.appendChild(editButton);
+                row.appendChild(deleteButton);
+
+                list.appendChild(row);
+            }
+        }
+
+        // открывает пустую карточку для создания задачи
+        function createTask() {
+            editIndex = -1;
+
+            document.getElementById("task-description").value = "";
+            document.getElementById("task-priority").checked = false;
+
+            document.getElementById("task-card").style.display = "block";
+            document.getElementById("task-description").focus();
+        }
+
+        // открывает карточку с данными выбранной задачи
+        function editTask(index) {
+            editIndex = index;
+
+            document.getElementById("task-description").value = tasks[index].text;
+            document.getElementById("task-priority").checked = tasks[index].priority;
+
+            document.getElementById("task-card").style.display = "block";
+            document.getElementById("task-description").focus();
+        }
+
+        // сохраняет новую задачу или изменения
+        function saveTask() {
+            let description = document.getElementById("task-description").value.trim();
+            let priority = document.getElementById("task-priority").checked;
+
+            if (description === "") {
+                alert("Введите описание задачи!");
+                return;
+            }
+
+            if (editIndex === -1) {
+                tasks.push({
+                    text: description,
+                    priority: priority,
+                    done: false
+                });
+            } else {
+                tasks[editIndex].text = description;
+                tasks[editIndex].priority = priority;
+            }
+
+            closeCard();
+            showTasks();
+        }
+
+        function deleteTask(index) {
+            if (confirm("Удалить задачу?")) {
+                tasks.splice(index, 1);
+                showTasks();
+            }
+        }
+
+        function closeCard() {
+            document.getElementById("task-card").style.display = "none";
+        }
+
+        showTasks();
+    </script>
+
+</body>
+</html>
